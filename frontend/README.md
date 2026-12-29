@@ -15,6 +15,7 @@ La documentación general está en [`../README.md`](../README.md). El backend es
 
 - Node.js 20 o superior
 - npm
+- La API del backend en ejecución
 
 ## Configuración
 
@@ -26,11 +27,13 @@ copy .env.example .env
 
 En macOS o Linux, usá `cp .env.example .env`.
 
-| Variable       | Descripción        | Valor de ejemplo        |
-| -------------- | ------------------ | ----------------------- |
-| `VITE_API_URL` | URL base de la API | `http://localhost:3000` |
+| Variable       | Descripción                                       | Valor de ejemplo               |
+| -------------- | ------------------------------------------------- | ------------------------------ |
+| `VITE_API_URL` | URL base de la API, incluido el prefijo `/api/v1` | `http://localhost:3000/api/v1` |
 
 Vite lee esta variable al arrancar. Si la cambiás, reiniciá el servidor de desarrollo.
+
+El cliente HTTP centralizado está en `src/api/client.ts`. Usa `fetch`, envía cookies con `credentials: 'include'` y admite cancelación mediante `AbortSignal`.
 
 ## Cómo levantarlo
 
@@ -71,4 +74,7 @@ src/
   App.tsx
   index.css
   vite-env.d.ts
+  api/
+    client.ts
+    types.ts
 ```
