@@ -1,6 +1,8 @@
 import { ApiError, type ApiErrorBody } from './types.ts';
 
 const API_URL = import.meta.env.VITE_API_URL;
+const CSRF_HEADER = 'X-Rentio-CSRF';
+const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
 function isApiErrorBody(value: unknown): value is ApiErrorBody {
   if (typeof value !== 'object' || value === null) {
@@ -47,6 +49,12 @@ export async function apiRequest<T>(
 
   if (init.body !== undefined && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
+  }
+
+  const method = (init.method ?? 'GET').toUpperCase();
+
+  if (MUTATING_METHODS.has(method) && !headers.has(CSRF_HEADER)) {
+    headers.set(CSRF_HEADER, '1');
   }
 
   const response = await fetch(`${API_URL}${path}`, {

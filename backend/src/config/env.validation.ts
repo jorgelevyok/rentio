@@ -11,6 +11,10 @@ export interface EnvConfig {
   DATABASE_USER: string;
   DATABASE_PASSWORD: string;
   DATABASE_NAME: string;
+  JWT_SECRET: string;
+  JWT_EXPIRES_IN: string;
+  AUTH_RATE_LIMIT: number;
+  AUTH_RATE_TTL_MS: number;
 }
 
 function readRequiredString(
@@ -46,6 +50,26 @@ function readPort(
   return value;
 }
 
+function readDuration(config: Record<string, unknown>, key: string): string {
+  const value = readRequiredString(config, key);
+
+  if (!/^\d+(ms|s|m|h|d)$/.test(value)) {
+    throw new Error(`Invalid environment variable: ${key}`);
+  }
+
+  return value;
+}
+
+function readJwtSecret(config: Record<string, unknown>): string {
+  const value = readRequiredString(config, 'JWT_SECRET');
+
+  if (Buffer.byteLength(value, 'utf8') < 32) {
+    throw new Error('JWT_SECRET must be at least 32 bytes');
+  }
+
+  return value;
+}
+
 function readNodeEnv(config: Record<string, unknown>): NodeEnv {
   const value = config.NODE_ENV;
 
@@ -70,5 +94,9 @@ export function validateEnv(config: Record<string, unknown>): EnvConfig {
     DATABASE_USER: readRequiredString(config, 'DATABASE_USER'),
     DATABASE_PASSWORD: readRequiredString(config, 'DATABASE_PASSWORD'),
     DATABASE_NAME: readRequiredString(config, 'DATABASE_NAME'),
+    JWT_SECRET: readJwtSecret(config),
+    JWT_EXPIRES_IN: readDuration(config, 'JWT_EXPIRES_IN'),
+    AUTH_RATE_LIMIT: readPort(config, 'AUTH_RATE_LIMIT', 10),
+    AUTH_RATE_TTL_MS: readPort(config, 'AUTH_RATE_TTL_MS', 60_000),
   };
 }

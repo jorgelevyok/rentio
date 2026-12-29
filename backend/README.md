@@ -29,20 +29,39 @@ copy .env.example .env
 
 En macOS o Linux, usá `cp .env.example .env`.
 
-| Variable            | Descripción                             | Valor de ejemplo        |
-| ------------------- | --------------------------------------- | ----------------------- |
-| `NODE_ENV`          | Entorno de ejecución                    | `development`           |
-| `PORT`              | Puerto HTTP                             | `3000`                  |
-| `CORS_ORIGIN`       | Orígenes permitidos, separados por coma | `http://localhost:5173` |
-| `DATABASE_HOST`     | Host de PostgreSQL                      | `localhost`             |
-| `DATABASE_PORT`     | Puerto de PostgreSQL                    | `5432`                  |
-| `DATABASE_USER`     | Usuario de PostgreSQL                   | `postgres`              |
-| `DATABASE_PASSWORD` | Contraseña de PostgreSQL                | `change-me`             |
-| `DATABASE_NAME`     | Nombre de la base                       | `rentio`                |
+| Variable            | Descripción                                            | Valor de ejemplo                             |
+| ------------------- | ------------------------------------------------------ | -------------------------------------------- |
+| `NODE_ENV`          | Entorno de ejecución                                   | `development`                                |
+| `PORT`              | Puerto HTTP                                            | `3000`                                       |
+| `CORS_ORIGIN`       | Orígenes permitidos, separados por coma                | `http://localhost:5173`                      |
+| `DATABASE_HOST`     | Host de PostgreSQL                                     | `localhost`                                  |
+| `DATABASE_PORT`     | Puerto de PostgreSQL                                   | `5432`                                       |
+| `DATABASE_USER`     | Usuario de PostgreSQL                                  | `postgres`                                   |
+| `DATABASE_PASSWORD` | Contraseña de PostgreSQL                               | `change-me`                                  |
+| `DATABASE_NAME`     | Nombre de la base                                      | `rentio`                                     |
+| `JWT_SECRET`        | Secreto de firma del JWT, mínimo 32 bytes              | `change-me-to-a-random-secret-with-32-bytes` |
+| `JWT_EXPIRES_IN`    | Duración del JWT (`ms`, `s`, `m`, `h` o `d`)           | `24h`                                        |
+| `AUTH_RATE_LIMIT`   | Intentos permitidos por IP y endpoint de autenticación | `10`                                         |
+| `AUTH_RATE_TTL_MS`  | Ventana de la limitación, en milisegundos              | `60000`                                      |
 
 Los scripts `start`, `start:dev` y `start:debug` cargan `.env` con `--env-file`. ConfigModule también lee `.env` y valida las variables obligatorias al arrancar.
 
-La API usa el prefijo global `/api/v1`. CORS queda habilitado con `credentials: true` para el futuro uso de cookies.
+La API usa el prefijo global `/api/v1`. CORS queda habilitado con `credentials: true` solo para los orígenes de `CORS_ORIGIN`.
+
+## Autenticación
+
+- `POST /api/v1/auth/register`
+- `POST /api/v1/auth/login`
+- `POST /api/v1/auth/logout`
+- `GET /api/v1/auth/me`
+
+El JWT se guarda en la cookie HttpOnly `rentio_access_token`, con `SameSite=Lax`. En producción, bajo HTTPS, la cookie también usa `Secure`. El frontend y el backend deben servirse como sitios compatibles con cookies de mismo sitio, por ejemplo `localhost:5173` y `localhost:3000`.
+
+Las operaciones que modifican datos requieren el encabezado `X-Rentio-CSRF: 1`. Un formulario de otro origen no puede enviar ese encabezado personalizado sin una solicitud CORS autorizada.
+
+Los endpoints de registro e inicio de sesión limitan los intentos por IP.
+
+El cierre de sesión elimina la cookie del navegador. Un JWT copiado previamente sigue siendo válido hasta su expiración: esta etapa no implementa revocación de tokens.
 
 ## Cómo levantarlo
 
@@ -83,7 +102,7 @@ TypeORM CLI usa el `DataSource` compilado en `dist/database/data-source.js`. `sy
 | `npm run migration:revert`   | `npm run migration:revert`                                     | Revierte la última migración aplicada          |
 | `npm run migration:show`     | `npm run migration:show`                                       | Lista migraciones aplicadas y pendientes       |
 
-La primera migración habilita la extensión `uuid-ossp`. En etapas posteriores, las entidades principales usarán un `id` numérico interno y un `public_id` UUID generado con `uuid_generate_v4()`.
+La primera migración habilita la extensión `uuid-ossp`. La migración de `users` crea la tabla con `public_id` generado por `uuid_generate_v4()`.
 
 ## Scripts
 
@@ -114,6 +133,9 @@ src/
     migrations/
   common/filters/
   health/
+  users/
+  auth/
 test/
   app.e2e-spec.ts
+  auth.e2e-spec.ts
 ```

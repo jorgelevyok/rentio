@@ -8,6 +8,8 @@ La documentación general está en [`../README.md`](../README.md). El backend es
 
 - React 19
 - Vite 8
+- React Router
+- React Hook Form y Zod
 - TypeScript en modo estricto
 - ESLint y Prettier
 
@@ -33,7 +35,15 @@ En macOS o Linux, usá `cp .env.example .env`.
 
 Vite lee esta variable al arrancar. Si la cambiás, reiniciá el servidor de desarrollo.
 
-El cliente HTTP centralizado está en `src/api/client.ts`. Usa `fetch`, envía cookies con `credentials: 'include'` y admite cancelación mediante `AbortSignal`.
+El cliente HTTP centralizado está en `src/api/client.ts`. Usa `fetch`, envía cookies con `credentials: 'include'`, agrega el encabezado `X-Rentio-CSRF: 1` en las operaciones que modifican datos y admite cancelación mediante `AbortSignal`.
+
+La sesión se recupera con `GET /auth/me`. El token no se guarda en `localStorage` ni en `sessionStorage`.
+
+Rutas:
+
+- `/login`
+- `/register`
+- `/dashboard` (privada)
 
 ## Cómo levantarlo
 
@@ -77,4 +87,7 @@ src/
   api/
     client.ts
     types.ts
+    auth.ts
+  auth/
+  pages/
 ```

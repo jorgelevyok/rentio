@@ -26,7 +26,7 @@ copy frontend\.env.example frontend\.env
 
 En macOS o Linux, usá `cp`.
 
-La base local esperada se llama `rentio`. Completá usuario y contraseña de PostgreSQL en `backend/.env`.
+La base local esperada se llama `rentio`. Completá usuario y contraseña de PostgreSQL en `backend/.env`. Definí también `JWT_SECRET` y `JWT_EXPIRES_IN`. El frontend debe usar `http://localhost:5173` y la API `http://localhost:3000` para que la cookie de sesión funcione en desarrollo.
 
 ## Cómo levantarlo
 
