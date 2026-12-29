@@ -5,6 +5,9 @@ import { Link, useNavigate } from 'react-router';
 import { z } from 'zod';
 import { ApiError } from '../api/types.ts';
 import { useAuth } from '../auth/useAuth.ts';
+import { Button } from '../components/Button.tsx';
+import { Input } from '../components/Input.tsx';
+import { AuthLayout } from '../layout/AuthLayout.tsx';
 import styles from './auth.module.css';
 
 const registerSchema = z
@@ -66,101 +69,56 @@ export function RegisterPage() {
   });
 
   return (
-    <main className={styles.page}>
-      <section className={styles.card}>
-        <h1 className={styles.title}>Crear cuenta</h1>
-        <p className={styles.subtitle}>
-          Registrate para empezar a usar Rentio.
-        </p>
-        <form className={styles.form} noValidate onSubmit={onSubmit}>
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="register-name">
-              Nombre
-            </label>
-            <input
-              id="register-name"
-              className={styles.input}
-              autoComplete="name"
-              aria-invalid={errors.name ? true : undefined}
-              {...register('name')}
-            />
-            {errors.name ? (
-              <p className={styles.error} role="alert">
-                {errors.name.message}
-              </p>
-            ) : null}
-          </div>
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="register-email">
-              Correo electrónico
-            </label>
-            <input
-              id="register-email"
-              className={styles.input}
-              type="email"
-              autoComplete="email"
-              aria-invalid={errors.email ? true : undefined}
-              {...register('email')}
-            />
-            {errors.email ? (
-              <p className={styles.error} role="alert">
-                {errors.email.message}
-              </p>
-            ) : null}
-          </div>
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="register-password">
-              Contraseña
-            </label>
-            <input
-              id="register-password"
-              className={styles.input}
-              type="password"
-              autoComplete="new-password"
-              aria-invalid={errors.password ? true : undefined}
-              {...register('password')}
-            />
-            {errors.password ? (
-              <p className={styles.error} role="alert">
-                {errors.password.message}
-              </p>
-            ) : null}
-          </div>
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="register-confirm">
-              Confirmación de contraseña
-            </label>
-            <input
-              id="register-confirm"
-              className={styles.input}
-              type="password"
-              autoComplete="new-password"
-              aria-invalid={errors.confirmPassword ? true : undefined}
-              {...register('confirmPassword')}
-            />
-            {errors.confirmPassword ? (
-              <p className={styles.error} role="alert">
-                {errors.confirmPassword.message}
-              </p>
-            ) : null}
-          </div>
-          {formError ? (
-            <p className={styles.formError} role="alert">
-              {formError}
-            </p>
-          ) : null}
-          <button
-            className={styles.button}
-            type="submit"
-            disabled={isSubmitting}
-          >
-            {isSubmitting ? 'Creando cuenta…' : 'Crear cuenta'}
-          </button>
-        </form>
-        <p className={styles.link}>
+    <AuthLayout
+      title="Crear cuenta"
+      description="Registrate para empezar a usar Rentio."
+      footer={
+        <p>
           ¿Ya tenés cuenta? <Link to="/login">Ingresar</Link>
         </p>
-      </section>
-    </main>
+      }
+    >
+      <form className={styles.form} noValidate onSubmit={onSubmit}>
+        <Input
+          id="register-name"
+          label="Nombre"
+          autoComplete="name"
+          error={errors.name?.message}
+          {...register('name')}
+        />
+        <Input
+          id="register-email"
+          label="Correo electrónico"
+          type="email"
+          autoComplete="email"
+          error={errors.email?.message}
+          {...register('email')}
+        />
+        <Input
+          id="register-password"
+          label="Contraseña"
+          type="password"
+          autoComplete="new-password"
+          error={errors.password?.message}
+          {...register('password')}
+        />
+        <Input
+          id="register-confirm"
+          label="Confirmación de contraseña"
+          type="password"
+          autoComplete="new-password"
+          error={errors.confirmPassword?.message}
+          {...register('confirmPassword')}
+        />
+        {formError ? (
+          <p className={styles.formError} role="alert">
+            {formError}
+          </p>
+        ) : null}
+        <Button className={styles.submit} type="submit" loading={isSubmitting}>
+          {isSubmitting ? 'Creando cuenta…' : 'Crear cuenta'}
+        </Button>
+      </form>
+    </AuthLayout>
   );
 }

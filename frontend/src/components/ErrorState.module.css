@@ -1,0 +1,14 @@
+.state {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px solid #f0c2c2;
+  border-radius: var(--radius-lg);
+  background: var(--color-danger-bg);
+}
+
+.message {
+  color: var(--color-danger);
+  font-weight: var(--weight-medium);
+}

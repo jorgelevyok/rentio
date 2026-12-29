@@ -10,8 +10,10 @@ La documentación general está en [`../README.md`](../README.md). El backend es
 - Vite 8
 - React Router
 - React Hook Form y Zod
+- CSS Modules
+- Inter y Lucide React
 - TypeScript en modo estricto
-- ESLint y Prettier
+- ESLint, Prettier y Vitest
 
 ## Requisitos
 
@@ -73,6 +75,7 @@ npm run preview
 | `npm run build`        | Compila TypeScript y genera el build en `dist` |
 | `npm run preview`      | Sirve el build localmente                      |
 | `npm run lint`         | Ejecuta ESLint                                 |
+| `npm run test`         | Ejecuta las pruebas del frontend               |
 | `npm run format`       | Formatea con Prettier                          |
 | `npm run format:check` | Verifica el formato con Prettier               |
 
@@ -85,9 +88,11 @@ src/
   index.css
   vite-env.d.ts
   api/
-    client.ts
-    types.ts
-    auth.ts
   auth/
+  brand/
+  components/
+  layout/
+  lib/
   pages/
+  styles/
 ```
