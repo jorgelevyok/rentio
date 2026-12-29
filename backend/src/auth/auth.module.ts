@@ -40,5 +40,6 @@ import { JwtStrategy } from './jwt.strategy.js';
       useClass: CsrfGuard,
     },
   ],
+  exports: [JwtAuthGuard],
 })
 export class AuthModule {}

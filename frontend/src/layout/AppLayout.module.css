@@ -112,6 +112,7 @@
 
 .main {
   width: min(100%, calc(var(--content-max) + 64px));
+  min-width: 0;
   margin: 0 auto;
   padding: var(--space-8) var(--space-6);
 }

@@ -9,7 +9,7 @@ import styles from './AppLayout.module.css';
 const NAV_ITEMS = [
   { label: 'Inicio', to: '/dashboard' },
   { label: 'Productos' },
-  { label: 'Categorías' },
+  { label: 'Categorías', to: '/categories' },
   { label: 'Calculadora' },
   { label: 'Actualización de precios' },
   { label: 'Historial' },

@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { createTypeOrmOptions } from '../config/database.config.js';
+import { Category } from '../categories/category.entity.js';
 import { User } from '../users/user.entity.js';
 
 @Module({
@@ -8,7 +9,7 @@ import { User } from '../users/user.entity.js';
     TypeOrmModule.forRootAsync({
       useFactory: () => ({
         ...createTypeOrmOptions(),
-        entities: [User],
+        entities: [User, Category],
         autoLoadEntities: true,
         manualInitialization: true,
         retryAttempts: 1,
