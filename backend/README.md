@@ -146,7 +146,37 @@ La primera migración habilita la extensión `uuid-ossp`. La migración de `user
 | `npm run format`       | Formatea con Prettier            |
 | `npm run format:check` | Verifica el formato con Prettier |
 | `npm run test`         | Tests unitarios                  |
-| `npm run test:e2e`     | Tests e2e                        |
+| `npm run test:e2e`     | Tests e2e contra `rentio_test`   |
+
+## Pruebas e2e
+
+Las pruebas e2e usan una base aislada. No deben ejecutarse contra la base de desarrollo `rentio`.
+
+Creá la base una sola vez y aplicá las migraciones:
+
+```bash
+createdb -U postgres rentio_test
+```
+
+En Windows, si `createdb` no está en el PATH:
+
+```sql
+CREATE DATABASE rentio_test;
+```
+
+Después, desde `backend`:
+
+```bash
+# PowerShell
+$env:DATABASE_NAME='rentio_test'; npm run migration:run
+
+# macOS o Linux
+DATABASE_NAME=rentio_test npm run migration:run
+
+npm run test:e2e
+```
+
+Si existe `.env.test`, `DATABASE_NAME` de ese archivo reemplaza el valor de `.env` solo durante `npm run test:e2e`. El archivo de ejemplo es `.env.test.example`.
 
 ## Estructura
 

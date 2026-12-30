@@ -187,20 +187,17 @@ export function CalculatorPage() {
     setConflictMessage(null);
   }
 
-  async function confirmApply() {
+  function confirmApply() {
     if (!selectedProduct || parsedMargin === null) {
       return;
     }
 
-    const fresh = await getProduct(selectedProduct.publicId);
-    setSelectedProduct(fresh);
-
-    await applyMutation.mutateAsync({
-      productId: fresh.publicId,
+    applyMutation.mutate({
+      productId: selectedProduct.publicId,
       desiredMargin: parsedMargin,
-      expectedCostPrice: fresh.costPrice,
-      expectedSalePrice: fresh.salePrice,
-      expectedUpdatedAt: fresh.updatedAt,
+      expectedCostPrice: selectedProduct.costPrice,
+      expectedSalePrice: selectedProduct.salePrice,
+      expectedUpdatedAt: selectedProduct.updatedAt,
     });
   }
 
@@ -442,9 +439,7 @@ export function CalculatorPage() {
               Cancelar
             </Button>
             <Button
-              onClick={() => {
-                void confirmApply();
-              }}
+              onClick={confirmApply}
               loading={applyMutation.isPending}
             >
               Confirmar aplicación

@@ -24,6 +24,14 @@ describe('calculateProfitability', () => {
       unitProfit: 5.25,
       profitMargin: 33.33,
     });
+    expect(calculateProfitability(6000, 10000)).toEqual({
+      unitProfit: 4000,
+      profitMargin: 40,
+    });
+    expect(calculateProfitability(1500, 1200)).toEqual({
+      unitProfit: -300,
+      profitMargin: -25,
+    });
   });
 
   it('does not treat empty monetary fields as valid values', () => {

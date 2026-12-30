@@ -58,6 +58,17 @@ describe('calculateRecommendedPrice', () => {
     expect(result.effectiveMargin).toBeGreaterThanOrEqual(30);
   });
 
+  it('matches the audited calculator case of cost 1000 and margin 30', () => {
+    expect(calculateRecommendedPrice(1000, 30)).toEqual({
+      costPrice: 1000,
+      desiredMargin: 30,
+      recommendedSalePrice: 1428.58,
+      unitProfit: 428.58,
+      effectiveMargin: 30,
+      markup: 42.86,
+    });
+  });
+
   it('rejects results outside NUMERIC(14,2)', () => {
     expect(() => calculateRecommendedPrice(999999999999.99, 50)).toThrow();
   });
@@ -77,5 +88,10 @@ describe('applyPercentageChange', () => {
 
   it('decreases a sale price by a percentage', () => {
     expect(applyPercentageChange(100, 'DECREASE', 10)).toBe(90);
+  });
+
+  it('matches the audited bulk percentage cases', () => {
+    expect(applyPercentageChange(8000, 'INCREASE', 15)).toBe(9200);
+    expect(applyPercentageChange(8000, 'DECREASE', 20)).toBe(6400);
   });
 });

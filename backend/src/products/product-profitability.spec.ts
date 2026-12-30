@@ -9,6 +9,17 @@ describe('calculateProfitability', () => {
     });
   });
 
+  it('matches the audited profitability cases', () => {
+    expect(calculateProfitability(6000, 10000)).toEqual({
+      unitProfit: 4000,
+      profitMargin: 40,
+    });
+    expect(calculateProfitability(1500, 1200)).toEqual({
+      unitProfit: -300,
+      profitMargin: -25,
+    });
+  });
+
   it('calculates a zero margin when cost equals sale price', () => {
     expect(calculateProfitability(50, 50)).toEqual({
       unitProfit: 0,

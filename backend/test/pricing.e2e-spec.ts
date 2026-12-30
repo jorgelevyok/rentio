@@ -276,6 +276,51 @@ describe('Pricing (e2e)', () => {
     expect(conflict.body.message).toContain('nuevo cálculo');
   });
 
+  it('does not apply a calculated price after the product cost changes', async () => {
+    const categoryId = await createCategory(ownerCookie, 'Calc stale cost');
+    const created = await createProduct(ownerCookie, categoryId, {
+      name: 'Stale cost calc',
+      costPrice: 1000,
+      salePrice: 1500,
+    }).expect(201);
+
+    await request(app.getHttpServer())
+      .patch(`/api/v1/products/${created.body.publicId}`)
+      .set(CSRF_HEADER, '1')
+      .set('Cookie', ownerCookie)
+      .send({ costPrice: 2000 })
+      .expect(200);
+
+    await request(app.getHttpServer())
+      .post('/api/v1/pricing/apply')
+      .set(CSRF_HEADER, '1')
+      .set('Cookie', ownerCookie)
+      .send({
+        productId: created.body.publicId,
+        desiredMargin: 30,
+        expectedCostPrice: 1000,
+        expectedSalePrice: 1500,
+        expectedUpdatedAt: created.body.updatedAt,
+      })
+      .expect(409);
+
+    const stored = await dataSource.query(
+      `SELECT cost_price, sale_price FROM products WHERE public_id = $1`,
+      [created.body.publicId],
+    );
+    expect(Number(stored[0].cost_price)).toBe(2000);
+    expect(Number(stored[0].sale_price)).toBe(1500);
+
+    const history = await dataSource.query(
+      `SELECT change_type FROM price_history history
+       INNER JOIN products product ON product.id = history.product_id
+       WHERE product.public_id = $1`,
+      [created.body.publicId],
+    );
+    expect(history).toHaveLength(1);
+    expect(history[0].change_type).toBe('MANUAL');
+  });
+
   it('records manual history only when monetary values change', async () => {
     const categoryId = await createCategory(ownerCookie, 'Manual history');
     const created = await createProduct(ownerCookie, categoryId, {

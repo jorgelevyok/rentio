@@ -21,6 +21,17 @@ describe('calculateRecommendedPrice', () => {
     expect(calculateRecommendedPrice(10, 30)?.recommendedSalePrice).toBe(14.29);
   });
 
+  it('matches the audited calculator case of cost 1000 and margin 30', () => {
+    expect(calculateRecommendedPrice(1000, 30)).toEqual({
+      costPrice: 1000,
+      desiredMargin: 30,
+      recommendedSalePrice: 1428.58,
+      unitProfit: 428.58,
+      effectiveMargin: 30,
+      markup: 42.86,
+    });
+  });
+
   it('rejects invalid calculator inputs', () => {
     expect(calculateRecommendedPrice(0, 20)).toBeNull();
     expect(calculateRecommendedPrice(-5, 20)).toBeNull();
