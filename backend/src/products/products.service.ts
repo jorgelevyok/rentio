@@ -5,8 +5,14 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
-import { DataSource, QueryFailedError, Repository } from 'typeorm';
+import {
+  DataSource,
+  EntityManager,
+  QueryFailedError,
+  Repository,
+} from 'typeorm';
 import { Category } from '../categories/category.entity.js';
+import { PriceHistoryService } from '../price-history/price-history.service.js';
 import { UsersService } from '../users/users.service.js';
 import type { PublicUser } from '../users/user.public.js';
 import type { CreateProductDto } from './dto/create-product.dto.js';
@@ -37,6 +43,7 @@ export class ProductsService {
     @InjectDataSource()
     private readonly dataSource: DataSource,
     private readonly usersService: UsersService,
+    private readonly priceHistoryService: PriceHistoryService,
   ) {}
 
   async list(
@@ -134,43 +141,69 @@ export class ProductsService {
     publicId: string,
     dto: UpdateProductDto,
   ): Promise<PublicProduct> {
-    const product = await this.findOwnedProduct(currentUser, publicId);
-    const nextCategoryId =
-      dto.categoryId !== undefined
-        ? (await this.requireOwnedCategory(product.userId, dto.categoryId)).id
-        : product.categoryId;
+    const userId = await this.requireUserId(currentUser);
+    await this.ensureConnection();
 
     try {
-      const result = await this.productsRepository.update(
-        { id: product.id, userId: product.userId },
-        {
-          name:
-            dto.name !== undefined
-              ? normalizeProductName(dto.name)
-              : product.name,
-          description:
-            dto.description !== undefined
-              ? normalizeProductDescription(dto.description)
-              : product.description,
-          sku:
-            dto.sku !== undefined ? normalizeProductSku(dto.sku) : product.sku,
-          categoryId: nextCategoryId,
-          costPrice:
-            dto.costPrice !== undefined
-              ? toStoredMoney(dto.costPrice)
-              : product.costPrice,
-          salePrice:
-            dto.salePrice !== undefined
-              ? toStoredMoney(dto.salePrice)
-              : product.salePrice,
-          isActive:
-            dto.isActive !== undefined ? dto.isActive : product.isActive,
-        },
-      );
+      const updatedId = await this.dataSource.transaction(async (manager) => {
+        const product = await manager
+          .createQueryBuilder(Product, 'product')
+          .setLock('pessimistic_write')
+          .where('product.publicId = :publicId', { publicId })
+          .andWhere('product.userId = :userId', { userId })
+          .getOne();
 
-      if (!result.affected) {
-        throw new NotFoundException(PRODUCT_NOT_FOUND_MESSAGE);
-      }
+        if (!product) {
+          throw new NotFoundException(PRODUCT_NOT_FOUND_MESSAGE);
+        }
+
+        const nextCategoryId =
+          dto.categoryId !== undefined
+            ? (await this.requireOwnedCategory(userId, dto.categoryId, manager))
+                .id
+            : product.categoryId;
+        const previousCostPrice = product.costPrice;
+        const previousSalePrice = product.salePrice;
+        const nextCostPrice =
+          dto.costPrice !== undefined
+            ? toStoredMoney(dto.costPrice)
+            : product.costPrice;
+        const nextSalePrice =
+          dto.salePrice !== undefined
+            ? toStoredMoney(dto.salePrice)
+            : product.salePrice;
+
+        product.name =
+          dto.name !== undefined
+            ? normalizeProductName(dto.name)
+            : product.name;
+        product.description =
+          dto.description !== undefined
+            ? normalizeProductDescription(dto.description)
+            : product.description;
+        product.sku =
+          dto.sku !== undefined ? normalizeProductSku(dto.sku) : product.sku;
+        product.categoryId = nextCategoryId;
+        product.costPrice = nextCostPrice;
+        product.salePrice = nextSalePrice;
+        product.isActive =
+          dto.isActive !== undefined ? dto.isActive : product.isActive;
+
+        await manager.save(product);
+        await this.priceHistoryService.recordIfChanged(manager, {
+          userId,
+          productId: product.id,
+          previousCostPrice,
+          newCostPrice: nextCostPrice,
+          previousSalePrice,
+          newSalePrice: nextSalePrice,
+          changeType: 'MANUAL',
+        });
+
+        return product.id;
+      });
+
+      return this.findOwnedProductById(userId, updatedId);
     } catch (error) {
       if (error instanceof NotFoundException) {
         throw error;
@@ -178,8 +211,6 @@ export class ProductsService {
 
       this.rethrowSkuConflict(error);
     }
-
-    return this.findOwnedProductById(product.userId, product.id);
   }
 
   async remove(currentUser: PublicUser, publicId: string): Promise<void> {
@@ -234,8 +265,12 @@ export class ProductsService {
   private async requireOwnedCategory(
     userId: number,
     categoryPublicId: string,
+    manager?: EntityManager,
   ): Promise<Category> {
-    const category = await this.categoriesRepository.findOne({
+    const repository = manager
+      ? manager.getRepository(Category)
+      : this.categoriesRepository;
+    const category = await repository.findOne({
       where: { publicId: categoryPublicId, userId },
     });
 

@@ -44,6 +44,12 @@ describe('Categories (e2e)', () => {
   afterAll(async () => {
     if (createdEmails.length > 0) {
       await dataSource.query(
+        `DELETE FROM price_history WHERE user_id IN (
+          SELECT id FROM users WHERE email = ANY($1::varchar[])
+        )`,
+        [createdEmails],
+      );
+      await dataSource.query(
         `DELETE FROM products WHERE user_id IN (
           SELECT id FROM users WHERE email = ANY($1::varchar[])
         )`,

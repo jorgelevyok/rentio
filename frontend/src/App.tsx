@@ -2,8 +2,10 @@ import { Navigate, Route, Routes } from 'react-router';
 import { ProtectedRoute } from './auth/ProtectedRoute.tsx';
 import { PublicRoute } from './auth/PublicRoute.tsx';
 import { AppLayout } from './layout/AppLayout.tsx';
+import { CalculatorPage } from './pages/CalculatorPage.tsx';
 import { CategoriesPage } from './pages/CategoriesPage.tsx';
 import { DashboardPage } from './pages/DashboardPage.tsx';
+import { PricingPage } from './pages/PricingPage.tsx';
 import { ProductsPage } from './pages/ProductsPage.tsx';
 import { LoginPage } from './pages/LoginPage.tsx';
 import { RegisterPage } from './pages/RegisterPage.tsx';
@@ -54,6 +56,26 @@ function App() {
           <ProtectedRoute>
             <AppLayout>
               <CategoriesPage />
+            </AppLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/calculator"
+        element={
+          <ProtectedRoute>
+            <AppLayout>
+              <CalculatorPage />
+            </AppLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/pricing"
+        element={
+          <ProtectedRoute>
+            <AppLayout>
+              <PricingPage />
             </AppLayout>
           </ProtectedRoute>
         }

@@ -10,8 +10,8 @@ const NAV_ITEMS = [
   { label: 'Inicio', to: '/dashboard' },
   { label: 'Productos', to: '/products' },
   { label: 'Categorías', to: '/categories' },
-  { label: 'Calculadora' },
-  { label: 'Actualización de precios' },
+  { label: 'Calculadora', to: '/calculator' },
+  { label: 'Actualización de precios', to: '/pricing' },
   { label: 'Historial' },
 ] as const;
 

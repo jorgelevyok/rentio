@@ -102,6 +102,14 @@ export async function listProducts(
   return requireBody(body, 'No se pudieron cargar los productos');
 }
 
+export async function getProduct(
+  publicId: string,
+  signal?: AbortSignal,
+): Promise<Product> {
+  const body = await apiRequest<Product>(`/products/${publicId}`, { signal });
+  return requireBody(body, 'No se pudo cargar el producto');
+}
+
 export async function createProduct(input: ProductInput): Promise<Product> {
   const body = await apiRequest<Product>('/products', {
     method: 'POST',
