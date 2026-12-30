@@ -11,6 +11,7 @@ import { listAllCategories } from '../api/categories.ts';
 import {
   createProduct,
   deleteProduct,
+  getProduct,
   listProducts,
   updateProduct,
   type Product,
@@ -40,6 +41,7 @@ import {
   TableRow,
 } from '../components/Table.tsx';
 import { useToast } from '../components/useToast.ts';
+import { invalidateCommercialQueries } from '../query/invalidate-commercial.ts';
 import { ProductForm } from '../products/ProductForm.tsx';
 import { productKeys } from '../products/product-keys.ts';
 import {
@@ -179,6 +181,7 @@ export function ProductsPage() {
     () => readListParams(searchParams),
     [searchParams],
   );
+  const editPublicId = searchParams.get('edit')?.trim() ?? '';
   const [draftSearch, setDraftSearch] = useState<string | null>(null);
   const [seenUrlSearch, setSeenUrlSearch] = useState(listParams.search);
   const searchInput = draftSearch ?? listParams.search;
@@ -197,7 +200,6 @@ export function ProductsPage() {
   const [editFormError, setEditFormError] = useState<string | null>(null);
 
   const createDefaults = useMemo(() => toFormValues(), []);
-  const editDefaults = useMemo(() => toFormValues(editing), [editing]);
 
   useEffect(() => {
     if (draftSearch === null) {
@@ -212,19 +214,23 @@ export function ProductsPage() {
         return;
       }
 
-      setSearchParams(
-        writeListParams({
-          ...listParams,
-          search: nextSearch,
-          page: 1,
-        }),
-      );
+      const next = writeListParams({
+        ...listParams,
+        search: nextSearch,
+        page: 1,
+      });
+
+      if (editPublicId.length > 0) {
+        next.set('edit', editPublicId);
+      }
+
+      setSearchParams(next);
     }, SEARCH_DEBOUNCE_MS);
 
     return () => {
       window.clearTimeout(timeoutId);
     };
-  }, [draftSearch, listParams, setSearchParams]);
+  }, [draftSearch, editPublicId, listParams, setSearchParams]);
 
   const categoriesQuery = useQuery({
     queryKey: categoryKeys.options(),
@@ -237,10 +243,24 @@ export function ProductsPage() {
     placeholderData: keepPreviousData,
   });
 
+  const editQuery = useQuery({
+    queryKey: productKeys.detail(editPublicId),
+    queryFn: ({ signal }) => getProduct(editPublicId, signal),
+    enabled: editPublicId.length > 0,
+  });
+
+  const editingProduct =
+    editing ??
+    (editPublicId.length > 0 ? (editQuery.data ?? null) : null);
+  const editDefaults = useMemo(
+    () => toFormValues(editingProduct),
+    [editingProduct],
+  );
+
   const createMutation = useMutation({
     mutationFn: createProduct,
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: productKeys.lists() });
+      await invalidateCommercialQueries(queryClient);
     },
   });
 
@@ -253,16 +273,28 @@ export function ProductsPage() {
       input: ReturnType<typeof toProductInput>;
     }) => updateProduct(publicId, input),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: productKeys.lists() });
+      await invalidateCommercialQueries(queryClient);
     },
   });
 
   const deleteMutation = useMutation({
     mutationFn: deleteProduct,
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: productKeys.lists() });
+      await invalidateCommercialQueries(queryClient);
     },
   });
+
+  useEffect(() => {
+    if (!editQuery.isError || editPublicId.length === 0) {
+      return;
+    }
+
+    notify({
+      tone: 'error',
+      message: 'No se pudo abrir el producto para editar.',
+    });
+    setSearchParams(writeListParams(listParams));
+  }, [editPublicId, editQuery.isError, listParams, notify, setSearchParams]);
 
   const categories = categoriesQuery.data ?? [];
   const products = productsQuery.data?.data ?? [];
@@ -298,7 +330,20 @@ export function ProductsPage() {
   ];
 
   function updateParams(patch: Partial<ProductListParams>) {
-    setSearchParams(writeListParams({ ...listParams, ...patch }));
+    const next = writeListParams({ ...listParams, ...patch });
+
+    if (editPublicId.length > 0) {
+      next.set('edit', editPublicId);
+    }
+
+    setSearchParams(next);
+  }
+
+  function openEdit(product: Product) {
+    const next = writeListParams(listParams);
+    next.set('edit', product.publicId);
+    setSearchParams(next);
+    setEditing(product);
   }
 
   function closeCreate() {
@@ -319,6 +364,10 @@ export function ProductsPage() {
     setEditing(null);
     setEditSkuError(undefined);
     setEditFormError(null);
+
+    if (editPublicId.length > 0) {
+      setSearchParams(writeListParams(listParams));
+    }
   }
 
   function closeDelete() {
@@ -356,7 +405,7 @@ export function ProductsPage() {
   }
 
   async function handleEdit(values: ProductFormValues) {
-    if (!editing || updateMutation.isPending) {
+    if (!editingProduct || updateMutation.isPending) {
       return;
     }
 
@@ -365,10 +414,13 @@ export function ProductsPage() {
 
     try {
       await updateMutation.mutateAsync({
-        publicId: editing.publicId,
+        publicId: editingProduct.publicId,
         input: toProductInput(values),
       });
       setEditing(null);
+      if (editPublicId.length > 0) {
+        setSearchParams(writeListParams(listParams));
+      }
       notify({ tone: 'success', message: 'Producto actualizado.' });
     } catch (error) {
       if (error instanceof ApiError && error.statusCode === 409) {
@@ -595,7 +647,7 @@ export function ProductsPage() {
                           variant="ghost"
                           icon={<Pencil size={16} aria-hidden="true" />}
                           aria-label={`Editar ${product.name}`}
-                          onClick={() => setEditing(product)}
+                          onClick={() => openEdit(product)}
                         >
                           Editar
                         </Button>
@@ -664,7 +716,7 @@ export function ProductsPage() {
       </Modal>
 
       <Modal
-        open={editing !== null}
+        open={editingProduct !== null}
         title="Editar producto"
         size="wide"
         onClose={closeEdit}
@@ -687,9 +739,9 @@ export function ProductsPage() {
           </>
         }
       >
-        {editing ? (
+        {editingProduct ? (
           <ProductForm
-            key={editing.publicId}
+            key={editingProduct.publicId}
             formId={EDIT_FORM_ID}
             defaultValues={editDefaults}
             categories={categories}

@@ -1,0 +1,46 @@
+.card {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.label {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.icon {
+  display: inline-flex;
+  color: var(--color-text-muted);
+}
+
+.value {
+  font-size: clamp(1.5rem, 2vw, 1.85rem);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.03em;
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.featured {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.featured .label,
+.featured .hint,
+.featured .icon,
+.featured .value {
+  color: var(--color-black);
+}

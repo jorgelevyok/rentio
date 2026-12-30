@@ -48,6 +48,11 @@ Rutas:
 - `/dashboard` (privada)
 - `/categories` (privada)
 - `/products` (privada)
+- `/calculator` (privada)
+- `/pricing` (privada)
+- `/history` (privada)
+
+Las fechas del historial se muestran en `America/Argentina/Buenos_Aires`. Los gráficos diarios del dashboard agrupan las modificaciones por día UTC, que es la zona usada para almacenar y consultar `price_history`.
 
 ## Cómo levantarlo
 

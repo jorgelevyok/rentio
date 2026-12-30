@@ -17,6 +17,7 @@ import { Pagination } from '../components/Pagination.tsx';
 import { Spinner } from '../components/Spinner.tsx';
 import { useToast } from '../components/useToast.ts';
 import { productKeys } from '../products/product-keys.ts';
+import { invalidateCommercialQueries } from '../query/invalidate-commercial.ts';
 import {
   formatCurrency,
   formatMoneyInput,
@@ -110,7 +111,7 @@ export function CalculatorPage() {
   const applyMutation = useMutation({
     mutationFn: applyCalculatedPrice,
     onSuccess: async (result) => {
-      await queryClient.invalidateQueries({ queryKey: productKeys.all });
+      await invalidateCommercialQueries(queryClient);
       setConfirmOpen(false);
       setConflictMessage(null);
 

@@ -12,7 +12,7 @@ const NAV_ITEMS = [
   { label: 'Categorías', to: '/categories' },
   { label: 'Calculadora', to: '/calculator' },
   { label: 'Actualización de precios', to: '/pricing' },
-  { label: 'Historial' },
+  { label: 'Historial', to: '/history' },
 ] as const;
 
 type AppLayoutProps = {
@@ -60,29 +60,18 @@ export function AppLayout({ children }: AppLayoutProps) {
             id="navegacion-principal"
             aria-label="Principal"
           >
-            {NAV_ITEMS.map((item) =>
-              'to' in item ? (
-                <NavLink
-                  key={item.label}
-                  className={({ isActive }) =>
-                    cx(styles.link, isActive ? styles.active : undefined)
-                  }
-                  to={item.to}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  {item.label}
-                </NavLink>
-              ) : (
-                <span
-                  key={item.label}
-                  className={styles.disabled}
-                  aria-disabled="true"
-                >
-                  {item.label}
-                  <span className={styles.soon}>Pronto</span>
-                </span>
-              ),
-            )}
+            {NAV_ITEMS.map((item) => (
+              <NavLink
+                key={item.label}
+                className={({ isActive }) =>
+                  cx(styles.link, isActive ? styles.active : undefined)
+                }
+                to={item.to}
+                onClick={() => setMenuOpen(false)}
+              >
+                {item.label}
+              </NavLink>
+            ))}
           </nav>
           <div className={styles.actions}>
             <button

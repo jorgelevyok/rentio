@@ -5,6 +5,7 @@ import { AppService } from './app.service.js';
 import { validateEnv } from './config/env.validation.js';
 import { AuthModule } from './auth/auth.module.js';
 import { CategoriesModule } from './categories/categories.module.js';
+import { DashboardModule } from './dashboard/dashboard.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthModule } from './health/health.module.js';
 import { PriceHistoryModule } from './price-history/price-history.module.js';
@@ -26,6 +27,7 @@ import { UsersModule } from './users/users.module.js';
     ProductsModule,
     PriceHistoryModule,
     PricingModule,
+    DashboardModule,
     HealthModule,
   ],
   controllers: [AppController],

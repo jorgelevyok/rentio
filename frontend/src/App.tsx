@@ -5,6 +5,7 @@ import { AppLayout } from './layout/AppLayout.tsx';
 import { CalculatorPage } from './pages/CalculatorPage.tsx';
 import { CategoriesPage } from './pages/CategoriesPage.tsx';
 import { DashboardPage } from './pages/DashboardPage.tsx';
+import { HistoryPage } from './pages/HistoryPage.tsx';
 import { PricingPage } from './pages/PricingPage.tsx';
 import { ProductsPage } from './pages/ProductsPage.tsx';
 import { LoginPage } from './pages/LoginPage.tsx';
@@ -76,6 +77,16 @@ function App() {
           <ProtectedRoute>
             <AppLayout>
               <PricingPage />
+            </AppLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/history"
+        element={
+          <ProtectedRoute>
+            <AppLayout>
+              <HistoryPage />
             </AppLayout>
           </ProtectedRoute>
         }

@@ -18,6 +18,7 @@ import {
   type CategorySortOrder,
 } from '../api/categories.ts';
 import { ApiError } from '../api/types.ts';
+import { invalidateDashboardAndHistoryQueries } from '../query/invalidate-commercial.ts';
 import { CategoryForm } from '../categories/CategoryForm.tsx';
 import { categoryKeys } from '../categories/category-keys.ts';
 import type { CategoryFormValues } from '../categories/category-schema.ts';
@@ -183,6 +184,7 @@ export function CategoriesPage() {
     mutationFn: createCategory,
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: categoryKeys.lists() });
+      await invalidateDashboardAndHistoryQueries(queryClient);
     },
   });
 
@@ -196,6 +198,7 @@ export function CategoriesPage() {
     }) => updateCategory(publicId, input),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: categoryKeys.lists() });
+      await invalidateDashboardAndHistoryQueries(queryClient);
     },
   });
 
@@ -203,6 +206,7 @@ export function CategoriesPage() {
     mutationFn: deleteCategory,
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: categoryKeys.lists() });
+      await invalidateDashboardAndHistoryQueries(queryClient);
     },
   });
 

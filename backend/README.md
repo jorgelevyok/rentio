@@ -65,6 +65,17 @@ La API usa el prefijo global `/api/v1`. CORS queda habilitado con `credentials: 
 
 El parámetro `:id` es el UUID público. Los identificadores numéricos internos no se exponen.
 
+## Dashboard e historial
+
+- `GET /api/v1/dashboard/summary`
+- `GET /api/v1/dashboard/analytics?period=7|30|90`
+- `GET /api/v1/price-history`
+- `GET /api/v1/price-history/:id`
+
+Los indicadores actuales del catálogo se calculan en PostgreSQL a partir de productos no eliminados. El margen promedio es el promedio aritmético de los márgenes individuales de los productos activos. El período de analytics solo afecta las modificaciones históricas.
+
+`price_history.created_at` se almacena y consulta en UTC. Analytics agrupa las modificaciones por día UTC e incluye los días sin cambios. El frontend presenta las fechas del historial en `America/Argentina/Buenos_Aires`. El historial es inmutable: no hay endpoints de escritura.
+
 ### Contrato monetario
 
 - El cliente envía `costPrice` y `salePrice` como números JSON con hasta 2 decimales.

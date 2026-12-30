@@ -32,6 +32,7 @@ import {
 } from '../components/Table.tsx';
 import { useToast } from '../components/useToast.ts';
 import { productKeys } from '../products/product-keys.ts';
+import { invalidateCommercialQueries } from '../query/invalidate-commercial.ts';
 import {
   formatCurrency,
   formatPercent,
@@ -181,7 +182,7 @@ export function PricingPage() {
   const applyMutation = useMutation({
     mutationFn: applyBulkUpdate,
     onSuccess: async (result) => {
-      await queryClient.invalidateQueries({ queryKey: productKeys.all });
+      await invalidateCommercialQueries(queryClient);
       setPreview(null);
       setActiveSignature(null);
       setConfirmOpen(false);
