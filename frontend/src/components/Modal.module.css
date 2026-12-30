@@ -1,11 +1,17 @@
 .dialog {
   width: min(32rem, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow: auto;
   padding: 0;
   border: var(--border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
   color: var(--color-text);
   box-shadow: var(--shadow-md);
+}
+
+.wide {
+  width: min(40rem, calc(100vw - 32px));
 }
 
 .dialog::backdrop {

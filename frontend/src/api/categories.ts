@@ -70,9 +70,7 @@ export async function listCategories(
   return requireBody(body, 'No se pudieron cargar las categorías');
 }
 
-export async function createCategory(
-  input: CategoryInput,
-): Promise<Category> {
+export async function createCategory(input: CategoryInput): Promise<Category> {
   const body = await apiRequest<Category>('/categories', {
     method: 'POST',
     body: JSON.stringify(input),
@@ -97,4 +95,41 @@ export async function deleteCategory(publicId: string): Promise<void> {
   await apiRequest<undefined>(`/categories/${publicId}`, {
     method: 'DELETE',
   });
+}
+
+export async function listAllCategories(
+  signal?: AbortSignal,
+): Promise<Category[]> {
+  const firstPage = await listCategories(
+    {
+      search: '',
+      page: 1,
+      limit: 100,
+      sortBy: 'name',
+      sortOrder: 'asc',
+    },
+    signal,
+  );
+
+  if (firstPage.meta.totalPages <= 1) {
+    return firstPage.data;
+  }
+
+  const remaining: Category[] = [...firstPage.data];
+
+  for (let page = 2; page <= firstPage.meta.totalPages; page += 1) {
+    const nextPage = await listCategories(
+      {
+        search: '',
+        page,
+        limit: 100,
+        sortBy: 'name',
+        sortOrder: 'asc',
+      },
+      signal,
+    );
+    remaining.push(...nextPage.data);
+  }
+
+  return remaining;
 }

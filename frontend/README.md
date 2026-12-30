@@ -46,6 +46,8 @@ Rutas:
 - `/login`
 - `/register`
 - `/dashboard` (privada)
+- `/categories` (privada)
+- `/products` (privada)
 
 ## Cómo levantarlo
 

@@ -4,6 +4,7 @@ import { PublicRoute } from './auth/PublicRoute.tsx';
 import { AppLayout } from './layout/AppLayout.tsx';
 import { CategoriesPage } from './pages/CategoriesPage.tsx';
 import { DashboardPage } from './pages/DashboardPage.tsx';
+import { ProductsPage } from './pages/ProductsPage.tsx';
 import { LoginPage } from './pages/LoginPage.tsx';
 import { RegisterPage } from './pages/RegisterPage.tsx';
 
@@ -33,6 +34,16 @@ function App() {
           <ProtectedRoute>
             <AppLayout>
               <DashboardPage />
+            </AppLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/products"
+        element={
+          <ProtectedRoute>
+            <AppLayout>
+              <ProductsPage />
             </AppLayout>
           </ProtectedRoute>
         }

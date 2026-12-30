@@ -21,6 +21,8 @@ import type { UpdateCategoryDto } from './dto/update-category.dto.js';
 
 const DUPLICATE_NAME_MESSAGE = 'Ya existe una categoría con ese nombre';
 const NOT_FOUND_MESSAGE = 'Categoría no encontrada';
+const CATEGORY_HAS_PRODUCTS_MESSAGE =
+  'No se puede eliminar la categoría porque tiene productos asociados';
 
 @Injectable()
 export class CategoriesService {
@@ -150,13 +152,25 @@ export class CategoriesService {
     const userId = await this.requireUserId(currentUser);
     await this.ensureConnection();
 
-    const result = await this.categoriesRepository.delete({
-      publicId,
-      userId,
-    });
+    try {
+      const result = await this.categoriesRepository.delete({
+        publicId,
+        userId,
+      });
 
-    if (!result.affected) {
-      throw new NotFoundException(NOT_FOUND_MESSAGE);
+      if (!result.affected) {
+        throw new NotFoundException(NOT_FOUND_MESSAGE);
+      }
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+
+      if (this.isForeignKeyViolation(error)) {
+        throw new ConflictException(CATEGORY_HAS_PRODUCTS_MESSAGE);
+      }
+
+      throw error;
     }
   }
 
@@ -203,6 +217,14 @@ export class CategoriesService {
   }
 
   private isUniqueViolation(error: unknown): boolean {
+    return this.hasDriverCode(error, '23505');
+  }
+
+  private isForeignKeyViolation(error: unknown): boolean {
+    return this.hasDriverCode(error, '23503');
+  }
+
+  private hasDriverCode(error: unknown, code: string): boolean {
     if (!(error instanceof QueryFailedError)) {
       return false;
     }
@@ -213,7 +235,7 @@ export class CategoriesService {
       typeof driverError === 'object' &&
       driverError !== null &&
       'code' in driverError &&
-      driverError.code === '23505'
+      driverError.code === code
     );
   }
 }

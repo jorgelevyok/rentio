@@ -4,9 +4,11 @@ import {
   Entity,
   JoinColumn,
   ManyToOne,
+  OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import type { Product } from '../products/product.entity.js';
 import { User } from '../users/user.entity.js';
 
 @Entity('categories')
@@ -40,4 +42,7 @@ export class Category {
 
   @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
   updatedAt: Date;
+
+  @OneToMany('Product', 'category')
+  products: Product[];
 }

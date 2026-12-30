@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
+import { cx } from '../lib/cx.ts';
 import styles from './Modal.module.css';
 
 type ModalProps = {
@@ -7,10 +8,18 @@ type ModalProps = {
   title: string;
   children: ReactNode;
   actions?: ReactNode;
+  size?: 'default' | 'wide';
   onClose: () => void;
 };
 
-export function Modal({ open, title, children, actions, onClose }: ModalProps) {
+export function Modal({
+  open,
+  title,
+  children,
+  actions,
+  size = 'default',
+  onClose,
+}: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -34,7 +43,7 @@ export function Modal({ open, title, children, actions, onClose }: ModalProps) {
   return (
     <dialog
       ref={dialogRef}
-      className={styles.dialog}
+      className={cx(styles.dialog, size === 'wide' ? styles.wide : undefined)}
       aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault();

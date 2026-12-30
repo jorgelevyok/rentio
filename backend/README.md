@@ -55,6 +55,25 @@ La API usa el prefijo global `/api/v1`. CORS queda habilitado con `credentials: 
 - `POST /api/v1/auth/logout`
 - `GET /api/v1/auth/me`
 
+## Productos
+
+- `GET /api/v1/products`
+- `GET /api/v1/products/:id`
+- `POST /api/v1/products`
+- `PATCH /api/v1/products/:id`
+- `DELETE /api/v1/products/:id`
+
+El parámetro `:id` es el UUID público. Los identificadores numéricos internos no se exponen.
+
+### Contrato monetario
+
+- El cliente envía `costPrice` y `salePrice` como números JSON con hasta 2 decimales.
+- El backend responde `costPrice`, `salePrice`, `unitProfit` y `profitMargin` como números con hasta 2 decimales.
+- `unitProfit = salePrice - costPrice`.
+- `profitMargin = ((salePrice - costPrice) / salePrice) * 100`, redondeado a 2 decimales.
+- El backend es la fuente de verdad de esos cálculos. El cliente no envía ganancias ni márgenes para persistirlos.
+- Un precio de venta inferior al costo es válido y produce ganancia y margen negativos.
+
 El JWT se guarda en la cookie HttpOnly `rentio_access_token`, con `SameSite=Lax`. En producción, bajo HTTPS, la cookie también usa `Secure`. El frontend y el backend deben servirse como sitios compatibles con cookies de mismo sitio, por ejemplo `localhost:5173` y `localhost:3000`.
 
 Las operaciones que modifican datos requieren el encabezado `X-Rentio-CSRF: 1`. Un formulario de otro origen no puede enviar ese encabezado personalizado sin una solicitud CORS autorizada.
@@ -135,6 +154,8 @@ src/
   health/
   users/
   auth/
+  categories/
+  products/
 test/
   app.e2e-spec.ts
   auth.e2e-spec.ts

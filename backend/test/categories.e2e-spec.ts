@@ -44,6 +44,12 @@ describe('Categories (e2e)', () => {
   afterAll(async () => {
     if (createdEmails.length > 0) {
       await dataSource.query(
+        `DELETE FROM products WHERE user_id IN (
+          SELECT id FROM users WHERE email = ANY($1::varchar[])
+        )`,
+        [createdEmails],
+      );
+      await dataSource.query(
         `DELETE FROM users WHERE email = ANY($1::varchar[])`,
         [createdEmails],
       );
@@ -154,7 +160,9 @@ describe('Categories (e2e)', () => {
       .send({ name: '  lácteos  ' })
       .expect(409);
 
-    expect(duplicate.body.message).toBe('Ya existe una categoría con ese nombre');
+    expect(duplicate.body.message).toBe(
+      'Ya existe una categoría con ese nombre',
+    );
   });
 
   it('lists, searches, sorts and paginates only the authenticated user categories', async () => {
@@ -194,9 +202,7 @@ describe('Categories (e2e)', () => {
       'Buzos',
     ]);
     expect(
-      list.body.data.every(
-        (item: { name: string }) => item.name !== 'Ajena',
-      ),
+      list.body.data.every((item: { name: string }) => item.name !== 'Ajena'),
     ).toBe(true);
 
     const search = await request(app.getHttpServer())
